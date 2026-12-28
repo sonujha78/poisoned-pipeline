@@ -1,0 +1,2 @@
+#!/usr/bin/env bash
+exec gitleaks git --pre-commit --staged --redact --no-banner
