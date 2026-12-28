@@ -16,7 +16,7 @@ services:
 
   orders-api:
     build: ../app
-    image: poisoned-pipeline/orders-api:dev
+    image: ${ORDERS_IMAGE:-poisoned-pipeline/orders-api:dev}
     environment:
       DATABASE_URL: postgresql://orders:${POSTGRES_PASSWORD}@db:5432/orders
     ports:
