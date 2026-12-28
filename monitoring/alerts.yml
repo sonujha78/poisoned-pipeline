@@ -1,0 +1,12 @@
+groups:
+  - name: release-gate
+    rules:
+      - alert: ReleaseBlocked
+        expr: increase(gate_decisions_total{result="deny"}[5m]) > 0
+        labels: {severity: warning}
+        annotations: {summary: "A release was blocked. Check gate logs."}
+      - alert: ReleaseGateDown
+        expr: up{job="release-gate"} == 0
+        for: 30s
+        labels: {severity: critical}
+        annotations: {summary: "Release gate is down. Deployments fail closed."}

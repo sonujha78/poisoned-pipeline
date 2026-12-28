@@ -1,0 +1,3 @@
+route: {receiver: ui-only}
+receivers:
+  - name: ui-only

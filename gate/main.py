@@ -4,7 +4,7 @@ from datetime import date
 
 import psycopg
 from fastapi import FastAPI, Header, HTTPException, Response
-from prometheus_client import CONTENT_TYPE_LATEST, Counter, generate_latest
+from prometheus_client import CONTENT_TYPE_LATEST, Counter, Gauge, generate_latest
 from pydantic import BaseModel, Field
 
 from policy import evaluate
@@ -14,6 +14,10 @@ log = logging.getLogger("gate")
 DB_URL, ADMIN_TOKEN = os.environ["DATABASE_URL"], os.environ["ADMIN_TOKEN"]
 REF_RE = re.compile(r"^localhost:5005/[a-z0-9/_-]+@sha256:[0-9a-f]{64}$")
 DECISIONS = Counter("gate_decisions_total", "Release decisions", ["result"])
+for r in ("allow", "deny"):
+    DECISIONS.labels(r)
+RUNNING = Gauge("gate_running_unfixed_high_critical",
+                "Unfixed High/Critical findings in running services", ["service"])
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS decisions (id SERIAL PRIMARY KEY, ref TEXT, allowed BOOL,
@@ -158,4 +162,11 @@ def add_exception(e: PolicyException, x_admin_token: str = Header("")):
 
 @app.get("/metrics")
 def metrics():
+    with db() as conn:
+        rows = conn.execute(
+            "SELECT d.service, (SELECT (detail->>'unfixed_high_critical')::int "
+            "FROM decisions WHERE ref=d.ref ORDER BY id DESC LIMIT 1) "
+            "FROM deployments d").fetchall()
+    for service, count in rows:
+        RUNNING.labels(service).set(count)
     return Response(generate_latest(), media_type=CONTENT_TYPE_LATEST)
