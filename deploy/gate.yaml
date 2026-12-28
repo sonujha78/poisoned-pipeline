@@ -1,0 +1,38 @@
+name: poisoned-gate
+
+services:
+  gate-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: gate
+      POSTGRES_DB: gate
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "127.0.0.1:5450:5432"
+    volumes:
+      - gatedata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U gate -d gate"]
+      interval: 3s
+      retries: 20
+
+  release-gate:
+    build: ../gate
+    network_mode: host   # reaches the registry as localhost:5005
+    environment:
+      DATABASE_URL: postgresql://gate:${POSTGRES_PASSWORD}@127.0.0.1:5450/gate
+      ADMIN_TOKEN: ${ADMIN_TOKEN}
+    volumes:
+      - ../keys/cosign.pub:/keys/cosign.pub:ro
+      - grypecache:/cache
+    depends_on:
+      gate-db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8200/health')"]
+      interval: 5s
+      retries: 10
+
+volumes:
+  gatedata:
+  grypecache:
