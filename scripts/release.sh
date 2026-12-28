@@ -3,7 +3,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 export COSIGN_PASSWORD="$(grep '^COSIGN_PASSWORD=' .env | cut -d= -f2)"
 
-SRC=poisoned-pipeline/orders-api:dev
+SRC="${SRC:-poisoned-pipeline/orders-api:dev}"
 REPO=localhost:5005/orders-api
 TAG="${1:-$(git rev-parse --short HEAD)}"
 
