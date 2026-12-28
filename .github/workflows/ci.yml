@@ -44,3 +44,4 @@ jobs:
         with:
           persist-credentials: false
       - run: cd gate && python3 -m unittest -v
+      - run: python3 scripts/check_deps.py app/requirements.txt gate/requirements.txt

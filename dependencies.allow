@@ -1,0 +1,17 @@
+annotated-doc
+annotated-types
+anyio
+click
+fastapi
+h11
+idna
+opentelemetry-api
+prometheus-client
+psycopg
+psycopg-binary
+pydantic
+pydantic-core
+starlette
+typing-extensions
+typing-inspection
+uvicorn
