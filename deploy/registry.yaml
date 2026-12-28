@@ -1,0 +1,12 @@
+name: poisoned-registry
+
+services:
+  registry:
+    image: registry:3
+    ports:
+      - "127.0.0.1:5005:5000"
+    volumes:
+      - regdata:/var/lib/registry
+
+volumes:
+  regdata:
